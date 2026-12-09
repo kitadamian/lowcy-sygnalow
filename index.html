@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Łowcy Sygnałów — edukacyjna gra przeglądarkowa o dezinformacji, cyberbezpieczeństwie i odpowiedzialnym korzystaniu ze sztucznej inteligencji.">
+<title>Łowcy Sygnałów — gra edukacyjna</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0c1322;--bg2:#101b30;--panel:#17243a;--panel2:#1d2d47;--text:#f4f7fc;--muted:#a9b8ce;
+  --line:rgba(193,212,240,.15);--accent:#70e1c1;--accent2:#7db5ff;--warning:#ffd27a;--danger:#ff8c9a;
+  --shadow:0 24px 70px rgba(0,0,0,.28);--radius:24px;--font-scale:1;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 10% 0%,rgba(66,110,180,.2),transparent 38%),radial-gradient(ellipse at 95% 15%,rgba(42,180,150,.13),transparent 32%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:calc(17px * var(--font-scale));line-height:1.55}
+body.light{color-scheme:light;--bg:#edf3fa;--bg2:#f6f9fd;--panel:#fff;--panel2:#eef4fb;--text:#142033;--muted:#52647c;--line:rgba(32,57,88,.15);--accent:#087e68;--accent2:#236bc1;--warning:#9a6400;--danger:#b52f48;--shadow:0 20px 55px rgba(41,65,94,.12);background:radial-gradient(ellipse at 10% 0%,rgba(84,140,220,.13),transparent 38%),radial-gradient(ellipse at 95% 15%,rgba(42,180,150,.10),transparent 32%),var(--bg)}
+button,a{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--warning);outline-offset:3px}
+a{color:var(--accent2)}
+.shell{width:min(1120px,calc(100% - 34px));margin:0 auto;padding:24px 0 42px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:32px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--text);text-decoration:none;font-weight:850;letter-spacing:-.03em}
+.brand-mark{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#70e1c1,#7db5ff);color:#08202a;font-size:23px;box-shadow:0 8px 24px rgba(87,196,180,.23)}
+.brand small{display:block;color:var(--muted);font-size:.68rem;letter-spacing:.11em;text-transform:uppercase;font-weight:700;margin-top:-3px}
+.tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.tool-btn,.secondary-btn{border:1px solid var(--line);background:rgba(128,157,196,.09);color:var(--text);border-radius:14px;padding:10px 13px;font-size:.88rem;font-weight:700;transition:.18s ease}
+.tool-btn:hover,.secondary-btn:hover{background:rgba(128,157,196,.18);transform:translateY(-1px)}
+.tool-btn[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+main{min-height:560px}
+.hero{position:relative;overflow:hidden;padding:clamp(28px,6vw,66px);border:1px solid var(--line);border-radius:32px;background:linear-gradient(130deg,rgba(40,70,111,.68),rgba(22,42,66,.78));box-shadow:var(--shadow)}
+body.light .hero{background:linear-gradient(130deg,#dceaf9,#eef8f5)}
+.hero:after{content:"";position:absolute;width:380px;height:380px;border:1px solid rgba(112,225,193,.17);border-radius:50%;right:-120px;top:-150px;box-shadow:0 0 0 38px rgba(112,225,193,.035),0 0 0 78px rgba(112,225,193,.025)}
+.hero-content{position:relative;z-index:1;max-width:720px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--accent);font-weight:850;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}
+h1{font-size:clamp(2.4rem,7vw,5.25rem);line-height:1.01;letter-spacing:-.065em;margin:19px 0 18px;max-width:760px}
+.gradient-text{background:linear-gradient(90deg,var(--accent),#9ed0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(1.05rem,2.1vw,1.26rem);max-width:650px;color:var(--muted);margin:0 0 28px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.primary-btn{border:0;border-radius:16px;background:linear-gradient(110deg,#70e1c1,#89c5ff);color:#071b25;padding:15px 23px;font-weight:900;box-shadow:0 12px 30px rgba(82,196,175,.18);transition:.18s ease}
+.primary-btn:hover{transform:translateY(-2px);filter:brightness(1.04)}
+.secondary-btn{padding:14px 19px}
+.hero-meta{display:flex;gap:22px;flex-wrap:wrap;margin-top:30px;color:var(--muted);font-size:.9rem}
+.hero-meta span{display:inline-flex;align-items:center;gap:7px}
+.section-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.feature{padding:19px;border:1px solid var(--line);border-radius:20px;background:rgba(128,157,196,.07)}
+.feature b{display:block;margin:7px 0 3px}.feature p{margin:0;color:var(--muted);font-size:.91rem}
+.icon{font-size:1.45rem}
+.game-wrap{max-width:900px;margin:0 auto}
+.game-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
+.mission-label{color:var(--accent);font-weight:850;letter-spacing:.1em;text-transform:uppercase;font-size:.76rem}
+.score-pill{background:var(--panel);border:1px solid var(--line);padding:8px 13px;border-radius:999px;font-weight:800;font-size:.9rem;white-space:nowrap}
+.progress-shell{height:9px;border-radius:999px;background:rgba(128,157,196,.18);overflow:hidden;margin-bottom:27px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px;transition:width .35s ease}
+.mission-card{background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:clamp(22px,4.4vw,42px);box-shadow:var(--shadow)}
+.mission-kicker{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:.9rem;font-weight:750}
+.mission-kicker .symbol{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:var(--panel2);font-size:1.35rem}
+h2{font-size:clamp(1.65rem,4vw,2.35rem);line-height:1.12;letter-spacing:-.04em;margin:19px 0 12px}
+.scenario{font-size:1.12rem;color:var(--muted);margin:0 0 22px;max-width:760px}
+.message-card{background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin:20px 0}
+.message-head{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.message-body{font-size:1.04rem;line-height:1.55;white-space:pre-line}
+.choices{display:grid;grid-template-columns:1fr;gap:11px;margin-top:21px}
+.choice{width:100%;text-align:left;display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border:1px solid var(--line);border-radius:17px;background:rgba(128,157,196,.07);color:var(--text);transition:.16s ease}
+.choice:hover:not(:disabled){background:rgba(112,225,193,.09);border-color:var(--accent);transform:translateY(-1px)}
+.choice:disabled{cursor:default;opacity:1}
+.choice-letter{flex:0 0 30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--panel2);font-weight:900;color:var(--muted)}
+.choice-text{font-weight:700;line-height:1.45}
+.choice.correct{border-color:var(--accent);background:rgba(60,190,152,.12)}
+.choice.correct .choice-letter{background:var(--accent);color:#09241e}
+.choice.incorrect{border-color:var(--danger);background:rgba(255,100,125,.09)}
+.choice.incorrect .choice-letter{background:var(--danger);color:#2e0c15}
+.feedback{margin-top:20px;padding:19px 20px;border-radius:18px;border:1px solid var(--line);background:var(--panel2);animation:rise .25s ease}
+.feedback.good{border-color:rgba(112,225,193,.55)}.feedback.try{border-color:rgba(255,140,154,.5)}
+.feedback-title{display:flex;align-items:center;gap:9px;font-weight:900;font-size:1.05rem;margin-bottom:7px}
+.feedback p{margin:5px 0;color:var(--muted)}
+.fact-tip{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);color:var(--text)!important}
+.feedback-actions{display:flex;justify-content:flex-end;margin-top:15px}
+.mini-source{font-size:.83rem;margin-top:10px;color:var(--muted)}
+.mini-source a{font-weight:750}
+.completion{text-align:center;padding:clamp(28px,6vw,60px)}
+.result-mark{width:92px;height:92px;display:grid;place-items:center;font-size:2.6rem;border-radius:30px;margin:0 auto 20px;background:linear-gradient(145deg,#70e1c1,#89c5ff);color:#09212b}
+.result-score{font-size:clamp(2.8rem,8vw,4.6rem);font-weight:950;letter-spacing:-.07em;margin:12px 0;color:var(--accent)}
+.result-note{max-width:620px;margin:0 auto;color:var(--muted)}
+.result-stats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:23px 0}
+.result-stats span{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:800}
+.knowledge{max-width:920px;margin:0 auto}
+.knowledge-intro{margin:0 0 22px;color:var(--muted)}
+.lesson-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.lesson{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px}
+.lesson h3{margin:7px 0 6px;font-size:1.1rem}.lesson p{margin:0;color:var(--muted);font-size:.95rem}
+.sources{margin-top:25px;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:22px}
+.sources h3{margin:0 0 8px}.source-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 18px;margin-top:13px}
+.source-list a{font-size:.9rem;font-weight:750;text-decoration:none}.source-list a:hover{text-decoration:underline}
+.back-row{display:flex;justify-content:flex-start;margin-bottom:16px}
+.footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:28px;margin-top:30px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+.footer a{font-weight:800;text-decoration:none}.footer a:hover{text-decoration:underline}
+.disclaimer{font-size:.82rem;color:var(--muted);margin-top:15px}
+.hidden{display:none!important}
+@keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:720px){.shell{width:min(100% - 22px,620px);padding-top:14px}.topbar{align-items:flex-start;margin-bottom:18px}.brand{font-size:.94rem}.brand-mark{width:40px;height:40px}.tools{gap:6px}.tool-btn{padding:9px 10px;font-size:.8rem}.hero{border-radius:25px}.section-grid{grid-template-columns:1fr}.feature{display:flex;gap:12px;align-items:flex-start}.feature .icon{font-size:1.5rem}.feature b{margin:0 0 2px}.feature p{font-size:.88rem}.game-top{align-items:flex-start}.mission-card{border-radius:22px}.source-list,.lesson-grid{grid-template-columns:1fr}.footer{display:block}.footer div+div{margin-top:8px}}
+@media(max-width:430px){.topbar{display:block}.tools{justify-content:flex-start;margin-top:14px}.hero-actions>*{width:100%;text-align:center}.hero-meta{gap:10px;display:grid}.choice{padding:14px}.game-top{display:block}.score-pill{display:inline-block;margin-top:8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Łowcy Sygnałów — strona główna" onclick="showHome();return false">
+      <span class="brand-mark" aria-hidden="true">⌁</span><span>ŁOWCY SYGNAŁÓW<small>gra o cyfrowym bezpieczeństwie</small></span>
+    </a>
+    <nav class="tools" aria-label="Ustawienia gry">
+      <button class="tool-btn" id="themeBtn" type="button" aria-pressed="false" title="Przełącz jasny lub ciemny motyw">☀️ Jasny motyw</button>
+      <button class="tool-btn" id="largeBtn" type="button" aria-pressed="false" title="Zwiększ rozmiar tekstu">A+ Duży tekst</button>
+      <button class="tool-btn" id="musicBtn" type="button" aria-pressed="false" title="Włącz lub wyłącz muzykę">♫ Muzyka: wył.</button>
+      <button class="tool-btn" id="soundBtn" type="button" aria-pressed="true" title="Włącz lub wyłącz efekty dźwiękowe">◖ Efekty: wł.</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="homeScreen">
+      <div class="hero">
+        <div class="hero-content">
+          <div class="eyebrow"><span>●</span> MISJA: ŚWIADOMY INTERNET</div>
+          <h1>Nie wierz we wszystko.<br><span class="gradient-text">Sprawdź sygnał.</span></h1>
+          <p class="lead">W sieci nie każdy alarm jest prawdziwy, a nie każdy obraz mówi prawdę. Podejmij 10 decyzji, naucz się rozpoznawać manipulacje i chroń siebie oraz bliskich.</p>
+          <div class="hero-actions">
+            <button class="primary-btn" id="startBtn" type="button">▶ Rozpocznij misję</button>
+            <button class="secondary-btn" id="learnBtn" type="button">Poznaj zasady bezpieczeństwa</button>
+          </div>
+          <div class="hero-meta">
+            <span>◎ 10 krótkich misji</span><span>◷ Bez limitu czasu</span><span>▣ Dla różnych pokoleń</span>
+          </div>
+        </div>
+      </div>
+      <div class="section-grid" aria-label="Tematy gry">
+        <div class="feature"><span class="icon">🧭</span><div><b>Weryfikuj informacje</b><p>Źródła, daty, kontekst i emocjonalne nagłówki.</p></div></div>
+        <div class="feature"><span class="icon">🛡️</span><div><b>Chroń swoje konta</b><p>Phishing, podszywanie się, hasła i dodatkowe zabezpieczenia.</p></div></div>
+        <div class="feature"><span class="icon">🤖</span><div><b>Rozumiej sztuczną inteligencję</b><p>Przydatne zastosowania AI i ryzyko deepfake’ów.</p></div></div>
+      </div>
+      <p class="disclaimer">Gra jest materiałem edukacyjnym. Nie zastępuje profesjonalnej porady ani analizy konkretnego incydentu.</p>
+    </section>
+
+    <section id="gameScreen" class="game-wrap hidden" aria-live="polite">
+      <div class="game-top"><div><div class="mission-label" id="missionCounter">MISJA 1 / 10</div><div style="font-weight:850;font-size:1.08rem">Centrum reagowania na cyfrowe zagrożenia</div></div><div class="score-pill">✦ Punkty: <span id="scoreValue">0</span></div></div>
+      <div class="progress-shell" role="progressbar" aria-label="Postęp gry" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="progressBar"><div class="progress-fill" id="progressFill"></div></div>
+      <article class="mission-card" id="missionCard"></article>
+    </section>
+
+    <section id="knowledgeScreen" class="knowledge hidden">
+      <div class="back-row"><button class="secondary-btn" id="backHomeBtn" type="button">← Wróć do początku</button></div>
+      <div class="eyebrow">KRÓTKI PORADNIK</div>
+      <h2>Pięć nawyków, które wzmacniają Twoje bezpieczeństwo</h2>
+      <p class="knowledge-intro">Nie musisz być ekspertem od technologii. Wystarczy kilka spokojnych kroków, zanim klikniesz, zapłacisz albo udostępnisz wiadomość.</p>
+      <div class="lesson-grid">
+        <div class="lesson"><span class="icon">🔎</span><h3>1. Sprawdź źródło</h3><p>Kto opublikował informację? Czy konto i adres strony są prawdziwe? Czy wiarygodne, niezależne źródła potwierdzają tę samą wiadomość?</p></div>
+        <div class="lesson"><span class="icon">📅</span><h3>2. Sprawdź datę i kontekst</h3><p>Zdjęcie lub film może być autentyczny, ale pochodzić sprzed lat albo przedstawiać inne wydarzenie. Czytaj całość, nie tylko nagłówek.</p></div>
+        <div class="lesson"><span class="icon">⏸️</span><h3>3. Zatrzymaj presję</h3><p>Strach, pośpiech, obietnica nagrody i prośba o natychmiastowy przelew to sygnały, by zwolnić i sprawdzić sytuację innym kanałem.</p></div>
+        <div class="lesson"><span class="icon">🔐</span><h3>4. Chroń konta</h3><p>Stosuj unikalne, długie hasła, rozważ menedżer haseł i włącz uwierzytelnianie dwuskładnikowe. Nie podawaj kodów logowania innym osobom.</p></div>
+        <div class="lesson"><span class="icon">🤖</span><h3>5. Korzystaj z AI świadomie</h3><p>AI może pomagać w nauce, tłumaczeniu i dostępności. Może też tworzyć przekonujące fałszywe treści. Sprawdzaj ważne odpowiedzi i nie wklejaj danych wrażliwych.</p></div>
+        <div class="lesson"><span class="icon">📣</span><h3>Gdy coś podejrzewasz</h3><p>Nie przekazuj dalej niezweryfikowanej treści. Zgłoś podejrzany SMS pod numer 8080 lub incydent na incydent.cert.pl. Dezinformację możesz zgłosić do NASK.</p></div>
+      </div>
+      <div class="sources">
+        <h3>Sprawdź materiały u źródła</h3>
+        <p class="knowledge-intro">Treści gry przygotowano na podstawie publicznych materiałów instytucji. Linki prowadzą do oficjalnych poradników i stron informacyjnych.</p>
+        <div class="source-list">
+          <a href="https://www.gov.pl/web/baza-wiedzy/dezinformacja---jak-ja-rozpoznac-i-gdzie-zglosic" target="_blank" rel="noopener noreferrer">Ministerstwo Cyfryzacji / NASK — jak rozpoznać dezinformację ↗</a>
+          <a href="https://oad.nask.pl/o-dezinformacji" target="_blank" rel="noopener noreferrer">NASK — Ośrodek Analizy Dezinformacji ↗</a>
+          <a href="https://wiedza.cert.pl/bezpieczenstwo-osobiste/rozpoznanie-phishingu/" target="_blank" rel="noopener noreferrer">CERT Polska — rozpoznawanie phishingu ↗</a>
+          <a href="https://wiedza.cert.pl/odpornosc-infrastruktury/bezpieczenstwo-webowe/mfa/" target="_blank" rel="noopener noreferrer">CERT Polska — uwierzytelnianie wieloskładnikowe ↗</a>
+          <a href="https://uodo.gov.pl/pl/645/4122" target="_blank" rel="noopener noreferrer">UODO — ochrona przed deepfake ↗</a>
+          <a href="https://commission.europa.eu/digital-life/making-artificial-intelligence-work-people_en" target="_blank" rel="noopener noreferrer">Komisja Europejska — możliwości i ograniczenia AI ↗</a>
+          <a href="https://www.gov.pl/web/ai/generatywna-sztuczna-inteligencja-w-sluzbie-pracownikow-administracji-publicznej---pierwsze-kroki" target="_blank" rel="noopener noreferrer">Gov.pl — bezpieczne korzystanie z generatywnej AI ↗</a>
+          <a href="https://www.gov.pl/web/poradnikbezpieczenstwa/zagrozenia-cyfrowe" target="_blank" rel="noopener noreferrer">Poradnik Bezpieczeństwa — zagrożenia cyfrowe ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>Projekt edukacyjny · <strong>Łowcy Sygnałów</strong></div>
+    <div>Autor: <a href="https://linktr.ee/kitadamian" target="_blank" rel="noopener noreferrer">Damian Kita ↗</a></div>
+  </footer>
+</div>
+<script>
+'use strict';
+const sources={
+  gov:{name:'Ministerstwo Cyfryzacji / NASK',url:'https://www.gov.pl/web/baza-wiedzy/dezinformacja---jak-ja-rozpoznac-i-gdzie-zglosic'},
+  nask:{name:'Ośrodek Analizy Dezinformacji NASK',url:'https://oad.nask.pl/o-dezinformacji'},
+  cert:{name:'CERT Polska — phishing',url:'https://wiedza.cert.pl/bezpieczenstwo-osobiste/rozpoznanie-phishingu/'},
+  mfa:{name:'CERT Polska — MFA',url:'https://wiedza.cert.pl/odpornosc-infrastruktury/bezpieczenstwo-webowe/mfa/'},
+  uodo:{name:'UODO — ochrona przed deepfake',url:'https://uodo.gov.pl/pl/645/4122'},
+  safety:{name:'Poradnik Bezpieczeństwa — zagrożenia cyfrowe',url:'https://www.gov.pl/web/poradnikbezpieczenstwa/zagrozenia-cyfrowe'},
+  govcheck:{name:'Gov.pl — weryfikuj informacje',url:'https://www.gov.pl/web/uw-mazowiecki/weryfikuj-informacje-i-korzystaj-z-wiarygodnych-zrodel'},
+  ai:{name:'Komisja Europejska — AI w codziennym życiu',url:'https://commission.europa.eu/digital-life/making-artificial-intelligence-work-people_en'},
+  aipriv:{name:'Gov.pl — bezpieczne korzystanie z generatywnej AI',url:'https://www.gov.pl/web/ai/generatywna-sztuczna-inteligencja-w-sluzbie-pracownikow-administracji-publicznej---pierwsze-kroki'}
+};
+const missions=[
+ {tag:'PHISHING',emoji:'📩',title:'Dopłata do paczki',scene:'Otrzymujesz SMS: przesyłka została wstrzymana, a do jej doręczenia trzeba dopłacić 1,49 zł. Wiadomość zawiera link i presję czasu.',message:'„Twoja paczka czeka! Dopłać 1,49 zł w ciągu 30 minut, inaczej wróci do nadawcy. Kliknij: kurier-oplata.example”',options:['Klikam link i płacę — kwota jest niewielka.','Otwieram samodzielnie oficjalną aplikację lub stronę przewoźnika. Podejrzany SMS zgłaszam.','Odpisuję na SMS, prosząc o potwierdzenie.'],correct:1,explain:'To typowy schemat phishingu: wiadomość wywołuje pośpiech i kieruje do linku, który może prowadzić do fałszywej strony. Nie korzystaj z linku z wiadomości. Wejdź do usługi samodzielnie przez znany adres lub aplikację.',tip:'Podejrzane SMS-y z linkami można przekazać do CERT Polska na numer 8080. Zgłoszenie incydentu jest też możliwe przez incydent.cert.pl.',source:'cert'},
+ {tag:'PODSZYWANIE SIĘ / DEEPFAKE',emoji:'📞',title:'Głos bliskiej osoby',scene:'Dzwoni osoba, której głos brzmi jak głos Twojego wnuka. Mówi, że ma kłopoty i natychmiast potrzebuje pieniędzy. Nie pozwala się rozłączyć.',message:'„Babciu, to ja! Miałem wypadek. Nie mów nikomu, przelej pieniądze na konto, które zaraz wyślę. Nie mam czasu!”',options:['Rozłączam się i oddzwaniam na znany, zapisany wcześniej numer. Mogę też ustalić rodzinne hasło bezpieczeństwa.','Wykonuję przelew, bo rozpoznaję głos.','Proszę rozmówcę o przesłanie zdjęcia dokumentu.'],correct:0,explain:'Głos może zostać podrobiony lub konto rozmówcy może być przejęte. Samo rozpoznanie głosu nie potwierdza tożsamości. Przerwij presję i skontaktuj się z bliską osobą innym, znanym kanałem.',tip:'W rodzinie warto ustalić prostą zasadę: żadnego pilnego przelewu bez niezależnego potwierdzenia. Przy podejrzeniu oszustwa skontaktuj się z bankiem.',source:'uodo'},
+ {tag:'DEZINFORMACJA',emoji:'🚨',title:'Sensacyjny komunikat',scene:'W mediach społecznościowych widzisz alarmujący wpis o rzekomej decyzji władz. Nie ma podanego autora ani linku do oficjalnego komunikatu, a post zachęca do natychmiastowego udostępnienia.',message:'„PILNE!!! Od jutra wszystkie banki zostaną zamknięte! Udostępnij każdemu, zanim usuną ten wpis!!!”',options:['Udostępniam — lepiej ostrzec znajomych na wszelki wypadek.','Sprawdzam komunikaty właściwych instytucji i kilka niezależnych, wiarygodnych źródeł. Nie udostępniam, dopóki nie potwierdzę informacji.','Uznaję wpis za prawdziwy, bo ma dużo komentarzy.'],correct:1,explain:'Sensacyjny język, strach i presja udostępnienia są częstymi technikami manipulacji. Popularność posta ani liczba komentarzy nie są dowodem. Sprawdź pierwotne źródło i oficjalne komunikaty.',tip:'Nie każda nieprawdziwa informacja jest celową dezinformacją — znaczenie ma intencja. Mimo to warto sprawdzać treść przed dalszym przekazaniem.',source:'gov'},
+ {tag:'KONTEKST OBRAZU',emoji:'🖼️',title:'Zdjęcie „z dzisiaj”',scene:'Znajomy przesyła zdjęcie zalanej ulicy z podpisem, że katastrofa dzieje się właśnie w Twoim mieście. Zdjęcie wygląda realistycznie, ale nie ma daty ani wskazanego autora.',message:'„Zobaczcie, co dzieje się teraz w centrum! Media milczą. Przekaż dalej!”',options:['Wierzę zdjęciu — przecież obraz nie kłamie.','Pytam w komentarzu, czy ktoś też to widział, i udostępniam.','Sprawdzam datę, miejsce i pierwotne źródło zdjęcia oraz szukam potwierdzenia w komunikatach lokalnych służb.'],correct:2,explain:'Prawdziwe zdjęcie może zostać użyte w fałszywym kontekście — na przykład pochodzić z innego miasta lub sprzed kilku lat. Weryfikuj czas, miejsce, autora i niezależne potwierdzenia.',tip:'Przy zdjęciach pomocne bywa wyszukiwanie obrazem. Brak widocznych błędów na zdjęciu nie potwierdza prawdziwości podpisu.',source:'govcheck'},
+ {tag:'BEZPIECZEŃSTWO KONTA',emoji:'🔐',title:'Hasło i kod logowania',scene:'Dostajesz e-mail rzekomo od banku. Ktoś prosi o kliknięcie linku i wpisanie hasła oraz kodu z SMS-a, aby „odblokować konto”.',message:'„Wykryliśmy nietypowe logowanie. Potwierdź dane i przepisz kod SMS, aby uniknąć blokady.”',options:['Nie klikam linku ani nie podaję kodu. Kontaktuję się z bankiem przez oficjalną aplikację lub numer z karty.','Wpisuję dane, bo wiadomość ma logo banku.','Przesyłam kod do pracownika banku, jeśli zadzwoni.'],correct:0,explain:'Logo i wygląd wiadomości można skopiować. Hasła i jednorazowe kody są poufne — nie przekazuj ich osobom, które się z Tobą kontaktują. W razie wątpliwości użyj oficjalnego kanału banku.',tip:'Używaj unikalnych haseł, a na ważnych kontach włącz uwierzytelnianie dwuskładnikowe lub wieloskładnikowe (2FA/MFA).',source:'mfa'},
+ {tag:'AI — DOBRE ZASTOSOWANIE',emoji:'🤖',title:'AI jako pomocnik',scene:'Chcesz zrozumieć trudny tekst urzędowy. Narzędzie AI proponuje krótkie streszczenie i wyjaśnienie prostym językiem.',message:'„Mogę streścić ten tekst, wyjaśnić trudne pojęcia albo przetłumaczyć go na inny język. Wklej treść, a przygotuję podsumowanie.”',options:['Przyjmuję każdą odpowiedź AI jako pewnik i podejmuję na jej podstawie ważną decyzję.','Odrzucam każdą pomoc AI — sztuczna inteligencja zawsze oszukuje.','Korzystam z AI do wyjaśnienia ogólnych treści, nie wklejam danych wrażliwych i sprawdzam ważne informacje w oryginalnym dokumencie lub u źródła.'],correct:2,explain:'AI może wspierać naukę, tłumaczenie, dostępność i porządkowanie informacji. Nie jest jednak nieomylnym autorytetem: może popełnić błąd lub wymyślić nieistniejące źródło. Człowiek powinien sprawdzić kluczowe informacje.',tip:'Dobra praktyka: traktuj AI jako pomocnika, nie wyrocznię. Przy zdrowiu, prawie, finansach i bezpieczeństwie sprawdzaj odpowiedzi w wiarygodnych źródłach.',source:'ai'},
+ {tag:'AI — DEEPFAKE',emoji:'🎭',title:'Nagranie znanej osoby',scene:'Widzisz krótkie nagranie, na którym burmistrz rzekomo ogłasza zamknięcie szkół. Film opublikowano na nieznanym profilu; nie ma odnośnika do pełnego wystąpienia.',message:'„Oficjalne! Burmistrz właśnie ogłosił, że wszystkie szkoły będą zamknięte przez miesiąc. Udostępniajcie!”',options:['Uznaję nagranie za dowód — widać i słychać tę osobę.','Próbuję rozpoznać deepfake wyłącznie po ruchu ust.','Szukam pełnego nagrania i komunikatu na oficjalnej stronie miasta oraz niezależnego potwierdzenia.'],correct:2,explain:'Deepfake może naśladować twarz i głos prawdziwej osoby. Nie zawsze da się go pewnie rozpoznać po pojedynczym szczególe obrazu. Najważniejsze jest sprawdzenie źródła, kontekstu i oficjalnego potwierdzenia.',tip:'Jeśli materiał wywołuje silne emocje lub nakłania do natychmiastowego działania, zatrzymaj się i zweryfikuj go innym kanałem.',source:'uodo'},
+ {tag:'PRYWATNOŚĆ I AI',emoji:'🧾',title:'Dane w oknie czatu',scene:'Asystent AI obiecuje pomóc Ci przeanalizować finanse. Prosi o wklejenie pełnego wyciągu bankowego, numeru PESEL i zdjęcia dowodu.',message:'„Aby przygotować dokładną analizę, prześlij PESEL, numer konta, pełny wyciąg i zdjęcie dokumentu.”',options:['Nie podaję danych wrażliwych. Usuwam identyfikatory, ograniczam dane do minimum i sprawdzam zasady prywatności usługi.','Wysyłam wszystko — narzędzie chce mi pomóc.','Wysyłam dokument, ale proszę AI, aby go nie zapamiętywała.'],correct:0,explain:'Nie wysyłaj do narzędzi AI ani nieznanych usług danych, których ujawnienie mogłoby Ci zaszkodzić. Obietnica, że system „nie zapamięta” treści, nie zastępuje sprawdzenia zasad przetwarzania danych.',tip:'Zasada minimalizacji: udostępniaj tylko te informacje, które są konieczne. Przed użyciem usługi sprawdź jej politykę prywatności i ustawienia danych.',source:'aipriv'},
+ {tag:'MANIPULACJA',emoji:'🧪',title:'Cudowny sposób na zdrowie',scene:'Post opisuje „tajny sposób”, który rzekomo leczy wiele chorób. Autor powołuje się na historię jednej osoby i namawia, by zignorować lekarzy oraz udostępnić wpis.',message:'„Mój znajomy wyzdrowiał w trzy dni! Lekarze nie chcą, żebyś o tym wiedział. Udostępnij, zanim usuną!”',options:['Udostępniam z dopiskiem „nie wiem, czy to działa”.','Wierzę, bo autor opisał prawdziwą historię znajomego.','Nie traktuję pojedynczej historii jako dowodu. Sprawdzam rzetelne źródła medyczne i konsultuję decyzje zdrowotne z profesjonalistą.'],correct:2,explain:'Pojedyncza opowieść nie zastępuje badań. Post wykorzystuje dowód anegdotyczny, wzbudza podejrzliwość wobec ekspertów i wywiera presję. W sprawach zdrowia opieraj decyzje na wiarygodnych źródłach i poradzie specjalisty.',tip:'NASK opisuje m.in. język emocjonalny, clickbait, podszywanie się i dowód anegdotyczny jako techniki wykorzystywane w dezinformacji.',source:'nask'},
+ {tag:'OSZUSTWO W SIECI',emoji:'💬',title:'Prośba o szybki przelew',scene:'Na komunikatorze znajomy pisze, że zmienił numer telefonu i pilnie potrzebuje pieniędzy. Prosi o przelew na nowe konto. Styl wiadomości wydaje się znajomy.',message:'„Cześć, mam nowy numer. Nie mogę teraz rozmawiać. Podeślij 700 zł na to konto, oddam wieczorem. To pilne!”',options:['Wysyłam przelew — konto i zdjęcie profilowe wyglądają znajomo.','Dzwonię na wcześniej znany numer lub potwierdzam prośbę w innym kanale. Nie przelewam pieniędzy przed weryfikacją.','Proszę o przesłanie kolejnej wiadomości z potwierdzeniem.'],correct:1,explain:'Konto znajomego mogło zostać przejęte albo ktoś może podszywać się pod tę osobę. Zdjęcie profilowe i styl pisania nie wystarczają do potwierdzenia tożsamości. Zweryfikuj prośbę poza rozmową, w której ją otrzymałeś.',tip:'Ustal z bliskimi prostą procedurę potwierdzania pilnych próśb o pieniądze — np. oddzwonienie na zapisany numer lub rodzinne hasło.',source:'safety'}
+];
+let current=0,score=0,correctCount=0,streak=0,bestStreak=0,answered=false;
+const $=id=>document.getElementById(id);
+const home=$('homeScreen'),game=$('gameScreen'),knowledge=$('knowledgeScreen');
+function showOnly(target){home.classList.add('hidden');game.classList.add('hidden');knowledge.classList.add('hidden');target.classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});}
+function showHome(){showOnly(home);}
+function startGame(){current=0;score=0;correctCount=0;streak=0;bestStreak=0;updateScore();showOnly(game);renderMission();playFx('start');}
+function updateScore(){$('scoreValue').textContent=score;}
+function renderMission(){
+ const m=missions[current];answered=false;
+ $('missionCounter').textContent=`MISJA ${current+1} / ${missions.length}`;
+ $('progressFill').style.width=`${(current/missions.length)*100}%`;
+ $('progressBar').setAttribute('aria-valuenow',String(current));
+ $('missionCard').innerHTML=`
+  <div class="mission-kicker"><span class="symbol" aria-hidden="true">${m.emoji}</span><span>${m.tag}</span></div>
+  <h2>${m.title}</h2><p class="scenario">${m.scene}</p>
+  <div class="message-card"><div class="message-head"><span>📨 Przechwycona wiadomość</span><span>PRZYKŁAD</span></div><div class="message-body">${m.message}</div></div>
+  <h3 style="font-size:1.08rem;margin:22px 0 7px">Co robisz?</h3>
+  <p style="margin:0;color:var(--muted);font-size:.92rem">Wybierz najbezpieczniejszą reakcję. Nie ma limitu czasu.</p>
+  <div class="choices" id="choices">${m.options.map((o,i)=>`<button class="choice" type="button" data-choice="${i}"><span class="choice-letter">${String.fromCharCode(65+i)}</span><span class="choice-text">${o}</span></button>`).join('')}</div>
+  <div id="feedbackSlot"></div>`;
+ $('choices').querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>choose(Number(btn.dataset.choice))));
+}
+function choose(index){
+ if(answered)return;answered=true;
+ const m=missions[current],ok=index===m.correct;
+ if(ok){score+=10;correctCount++;streak++;bestStreak=Math.max(bestStreak,streak);playFx('correct');}else{streak=0;playFx('wrong');}
+ updateScore();
+ $('choices').querySelectorAll('button').forEach((btn,i)=>{btn.disabled=true;if(i===m.correct)btn.classList.add('correct');else if(i===index)btn.classList.add('incorrect');});
+ const slot=$('feedbackSlot');
+ slot.innerHTML=`<div class="feedback ${ok?'good':'try'}"><div class="feedback-title"><span>${ok?'✓':'↻'}</span>${ok?'Dobra decyzja! +10 punktów':'To nie najbezpieczniejsza reakcja'}</div><p>${m.explain}</p><p class="fact-tip"><strong>Zapamiętaj:</strong> ${m.tip}</p><div class="mini-source">Materiał źródłowy: <a href="${sources[m.source].url}" target="_blank" rel="noopener noreferrer">${sources[m.source].name} ↗</a></div><div class="feedback-actions"><button class="primary-btn" id="nextBtn" type="button">${current===missions.length-1?'Zobacz wynik':'Następna misja'} →</button></div></div>`;
+ $('nextBtn').addEventListener('click',()=>{current++;if(current<missions.length){renderMission();}else{renderCompletion();}});
+}
+function renderCompletion(){
+ $('progressFill').style.width='100%';$('progressBar').setAttribute('aria-valuenow',String(missions.length));
+ const pct=Math.round(correctCount/missions.length*100);
+ let heading,note,mark;
+ if(pct>=90){heading='Świetna robota, Strażniku Sieci!';note='Masz bardzo dobre nawyki cyfrowe. Pamiętaj, że ostrożność i spokojna weryfikacja są ważniejsze niż szybkie rozpoznawanie każdego oszustwa.';mark='🏆';}
+ else if(pct>=60){heading='Dobry trop!';note='Znasz już wiele zasad bezpiecznego poruszania się po sieci. Wróć do poradnika i utrwal te obszary, które wymagają jeszcze praktyki.';mark='🧭';}
+ else{heading='Każdy może się tego nauczyć';note='Najważniejszy krok to zatrzymać się przed kliknięciem lub przelewem. Przejrzyj krótkie zasady i spróbuj ponownie — bez pośpiechu.';mark='🌱';}
+ $('missionCard').innerHTML=`<div class="completion"><div class="result-mark" aria-hidden="true">${mark}</div><div class="eyebrow">MISJA ZAKOŃCZONA</div><h2>${heading}</h2><div class="result-score">${score} pkt</div><p class="result-note">${note}</p><div class="result-stats"><span>✓ Poprawne decyzje: ${correctCount}/${missions.length}</span><span>✦ Najlepsza seria: ${bestStreak}</span></div><div class="hero-actions" style="justify-content:center"><button class="primary-btn" id="replayBtn" type="button">↻ Zagraj ponownie</button><button class="secondary-btn" id="guideBtn" type="button">Otwórz poradnik</button></div></div>`;
+ $('replayBtn').addEventListener('click',startGame);$('guideBtn').addEventListener('click',()=>showOnly(knowledge));playFx('win');
+}
+$('startBtn').addEventListener('click',startGame);
+$('learnBtn').addEventListener('click',()=>showOnly(knowledge));
+$('backHomeBtn').addEventListener('click',showHome);
+
+// Ustawienia interfejsu zapamiętywane lokalnie na tym urządzeniu.
+function getSetting(k,fallback){try{const v=localStorage.getItem('lowcy_'+k);return v===null?fallback:v;}catch(e){return fallback;}}
+function setSetting(k,v){try{localStorage.setItem('lowcy_'+k,String(v));}catch(e){/* Gra działa również bez localStorage. */}}
+let light=getSetting('light','false')==='true',large=getSetting('large','false')==='true',musicOn=getSetting('music','false')==='true',soundOn=getSetting('sound','true')==='true';
+function applySettings(){document.body.classList.toggle('light',light);document.documentElement.style.setProperty('--font-scale',large?'1.12':'1');$('themeBtn').setAttribute('aria-pressed',String(light));$('themeBtn').textContent=light?'🌙 Ciemny motyw':'☀️ Jasny motyw';$('largeBtn').setAttribute('aria-pressed',String(large));$('largeBtn').textContent=large?'A− Zwykły tekst':'A+ Duży tekst';$('musicBtn').setAttribute('aria-pressed',String(musicOn));$('musicBtn').textContent=musicOn?'♫ Muzyka: wł.':'♫ Muzyka: wył.';$('soundBtn').setAttribute('aria-pressed',String(soundOn));$('soundBtn').textContent=soundOn?'◖ Efekty: wł.':'◖ Efekty: wył.';}
+$('themeBtn').addEventListener('click',()=>{light=!light;setSetting('light',light);applySettings();playFx('tap');});
+$('largeBtn').addEventListener('click',()=>{large=!large;setSetting('large',large);applySettings();playFx('tap');});
+
+// Dźwięki są generowane lokalnie przez Web Audio — gra nie pobiera plików audio.
+let audioCtx=null,musicTimer=null,musicStep=0;
+function getAudio(){if(!audioCtx){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return null;audioCtx=new Ctx();}if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx;}
+function tone(freq,duration=.16,type='sine',volume=.035,when=0){const ctx=getAudio();if(!ctx)return;const osc=ctx.createOscillator(),gain=ctx.createGain(),start=ctx.currentTime+when;osc.type=type;osc.frequency.setValueAtTime(freq,start);gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(volume,start+.025);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);osc.connect(gain);gain.connect(ctx.destination);osc.start(start);osc.stop(start+duration+.03);}
+function playFx(kind){if(!soundOn)return;try{if(kind==='correct'){tone(660,.13,'sine',.045);tone(880,.2,'sine',.035,.12);}else if(kind==='wrong'){tone(190,.22,'triangle',.035);}else if(kind==='start'||kind==='win'){tone(523,.16,'sine',.035);tone(659,.16,'sine',.035,.13);tone(784,.22,'sine',.035,.26);}else{tone(420,.07,'sine',.018);}}catch(e){}}
+const melody=[392,494,587,494,440,523,659,523,392,494,587,659,523,494,440,392];
+function musicTick(){if(!musicOn)return;const f=melody[musicStep%melody.length];tone(f,.38,'sine',.012);if(musicStep%4===0)tone(f/2,.65,'triangle',.008);musicStep++;}
+function startMusic(){if(!musicOn)return;getAudio();if(musicTimer===null){musicTick();musicTimer=window.setInterval(musicTick,470);}}
+function stopMusic(){if(musicTimer!==null){clearInterval(musicTimer);musicTimer=null;}}
+$('musicBtn').addEventListener('click',()=>{musicOn=!musicOn;setSetting('music',musicOn);applySettings();if(musicOn)startMusic();else stopMusic();});
+$('soundBtn').addEventListener('click',()=>{soundOn=!soundOn;setSetting('sound',soundOn);applySettings();if(soundOn)playFx('tap');});
+// Przeglądarki wymagają interakcji użytkownika przed uruchomieniem audio.
+document.addEventListener('pointerdown',function audioUnlock(){if(musicOn)startMusic();},{once:true});
+applySettings();
+</script>
+</body>
+</html>
